@@ -5,7 +5,7 @@ repository.
 
 ```r
 # install.packages("remotes")
-remotes::install_github("toxsign/toxsignr")
+remotes::install_github("SciLicium/toxsignr")
 ```
 
 ## Quick start
@@ -168,5 +168,5 @@ Raise it deliberately with `max_records`.
 The full function-to-endpoint mapping, and the API quirks this package absorbs,
 live in `docs/api-contract.md` in the main TOXsIgN repository.
 
-There is also a Python client, [toxsign](https://pypi.org/project/toxsign/),
+There is also a Python client, [toxsign-py](https://github.com/SciLicium/toxsign-py),
 with the same surface.
