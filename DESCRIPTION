@@ -1,0 +1,35 @@
+Package: toxsignr
+Title: Client for the TOXsIgN Toxicogenomics Signature Repository
+Version: 0.1.0
+Authors@R:
+    person("TOXsIgN", role = c("aut", "cre"), email = "contact@toxsign.com")
+Description: Query the TOXsIgN repository of toxicogenomic signatures from R.
+    Search and download signatures, run connectivity mapping against your own
+    differentially expressed genes, explore adverse outcome pathways, and
+    compare responses across species. Reads work anonymously; a personal API
+    key additionally reaches your own non-public projects.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.2
+Depends:
+    R (>= 4.1)
+Imports:
+    cli,
+    httr2 (>= 1.0.0),
+    jsonlite,
+    readr,
+    rlang (>= 1.1.0),
+    tibble,
+    utils
+Suggests:
+    ggplot2,
+    httptest2,
+    knitr,
+    rmarkdown,
+    testthat (>= 3.0.0),
+    withr
+Config/testthat/edition: 3
+VignetteBuilder: knitr
+URL: https://github.com/toxsign/toxsignr
+BugReports: https://github.com/toxsign/toxsignr/issues

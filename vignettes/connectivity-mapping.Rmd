@@ -1,0 +1,106 @@
+---
+title: "Connectivity mapping with your own DEG list"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Connectivity mapping with your own DEG list}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
+```
+
+The question this package exists to answer: *my experiment produced these
+differentially expressed genes — what else in the literature looks like this?*
+
+```{r setup}
+library(toxsignr)
+```
+
+## Start from a DEG table
+
+Any DESeq2, edgeR or limma output works. The bundled example is a small
+DESeq2-shaped table:
+
+```{r}
+path <- system.file("extdata", "example_deg.tsv", package = "toxsignr")
+deg <- readr::read_tsv(path, show_col_types = FALSE)
+deg
+```
+
+Filter to what you consider significant first — this package deliberately does
+not do it for you, and warns when it sees a `padj` column:
+
+```{r}
+deg <- deg[deg$padj < 0.05, ]
+```
+
+## Compare
+
+```{r}
+hits <- tsx_compare(deg = deg, top_n = 25)
+hits
+```
+
+The header above the tibble is the point. `capped` means the ranking covers the
+top 1000 pre-ranked candidates rather than the whole repository — normal, but
+worth knowing before you describe the result as exhaustive. Anything in
+`unresolved` matched no gene and was dropped.
+
+```{r}
+tsx_query_summary(hits)
+```
+
+Negative scores are anti-correlated signatures — compounds that push the
+transcriptome the *opposite* way. For a phenotype you want to reverse, that end
+of the ranking is the interesting one:
+
+```{r}
+reversers <- tsx_compare(deg = deg, top_n = 200)
+reversers[reversers$score < 0, c("tsx_id", "chemical", "score", "pvalue")]
+```
+
+## Follow a hit
+
+```{r}
+top <- hits$tsx_id[1]
+tsx_signature(top)$name
+
+files <- tsx_signature_files(top)
+files$up
+```
+
+A volcano plot from the same signature:
+
+```{r, fig.width = 6, fig.height = 4}
+library(ggplot2)
+
+expr <- tsx_signature_expression(top)
+ggplot(expr, aes(log2fc, -log10(pvalue))) +
+  geom_point(alpha = 0.3, size = 0.6) +
+  labs(x = "log2 fold change", y = "-log10 p", title = top) +
+  theme_minimal()
+```
+
+## Adverse outcome pathways
+
+Which AOPs are linked to that signature, and which ones your own gene list
+predicts:
+
+```{r}
+tsx_signature_aops(top)
+tsx_predict_aops(deg = deg, top_n = 10)
+```
+
+## Narrowing the search
+
+`tsx_signature_facets()` is where the filter values come from — never hard-code
+an ontology id:
+
+```{r}
+facets <- tsx_signature_facets()
+human <- facets$species$id[facets$species$name == "Homo sapiens"]
+
+tsx_compare(deg = deg, species_id = human, top_n = 25)
+```

@@ -1,0 +1,635 @@
+{
+  "paths": {
+    "/api/v1/aop-network": {
+      "get": {
+        "params": {},
+        "required": []
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "params": {},
+        "required": []
+      },
+      "patch": {
+        "params": {},
+        "required": []
+      }
+    },
+    "/api/v1/chempsy/prediction": {
+      "post": {
+        "params": {},
+        "required": []
+      }
+    },
+    "/api/v1/chempsy/spatial": {
+      "get": {
+        "params": {},
+        "required": []
+      }
+    },
+    "/api/v1/cross-species/compounds": {
+      "get": {
+        "params": {},
+        "required": []
+      }
+    },
+    "/api/v1/cross-species/{chemical_id}": {
+      "get": {
+        "params": {
+          "chemical_id": {}
+        },
+        "required": [
+          "chemical_id"
+        ]
+      }
+    },
+    "/api/v1/genes": {
+      "get": {
+        "params": {
+          "limit": {
+            "maximum": 200
+          },
+          "offset": {},
+          "q": {},
+          "tax_id": {}
+        },
+        "required": []
+      }
+    },
+    "/api/v1/genes/{gene_id}": {
+      "get": {
+        "params": {
+          "gene_id": {}
+        },
+        "required": [
+          "gene_id"
+        ]
+      }
+    },
+    "/api/v1/metabolites": {
+      "get": {
+        "params": {
+          "limit": {
+            "maximum": 200
+          },
+          "offset": {},
+          "q": {}
+        },
+        "required": []
+      }
+    },
+    "/api/v1/ontologies/{onto_type}": {
+      "get": {
+        "params": {
+          "limit": {
+            "maximum": 500,
+            "minimum": 1
+          },
+          "onto_type": {},
+          "q": {}
+        },
+        "required": [
+          "onto_type"
+        ]
+      }
+    },
+    "/api/v1/ontologies/{onto_type}/{onto_id}": {
+      "get": {
+        "params": {
+          "onto_id": {},
+          "onto_type": {}
+        },
+        "required": [
+          "onto_id",
+          "onto_type"
+        ]
+      }
+    },
+    "/api/v1/projects": {
+      "get": {
+        "params": {
+          "page": {
+            "minimum": 1
+          },
+          "page_size": {
+            "maximum": 100,
+            "minimum": 1
+          },
+          "project_type": {},
+          "q": {},
+          "status": {}
+        },
+        "required": []
+      },
+      "post": {
+        "params": {},
+        "required": []
+      }
+    },
+    "/api/v1/projects/{project_id}": {
+      "delete": {
+        "params": {
+          "project_id": {}
+        },
+        "required": [
+          "project_id"
+        ]
+      },
+      "get": {
+        "params": {
+          "project_id": {}
+        },
+        "required": [
+          "project_id"
+        ]
+      },
+      "patch": {
+        "params": {
+          "project_id": {}
+        },
+        "required": [
+          "project_id"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/assays": {
+      "get": {
+        "params": {
+          "project_id": {}
+        },
+        "required": [
+          "project_id"
+        ]
+      },
+      "post": {
+        "params": {
+          "project_id": {}
+        },
+        "required": [
+          "project_id"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/stats": {
+      "get": {
+        "params": {
+          "project_id": {}
+        },
+        "required": [
+          "project_id"
+        ]
+      }
+    },
+    "/api/v1/proteins": {
+      "get": {
+        "params": {
+          "limit": {
+            "maximum": 200
+          },
+          "offset": {},
+          "q": {}
+        },
+        "required": []
+      }
+    },
+    "/api/v1/search": {
+      "get": {
+        "params": {
+          "limit": {
+            "maximum": 50,
+            "minimum": 1
+          },
+          "q": {}
+        },
+        "required": [
+          "q"
+        ]
+      }
+    },
+    "/api/v1/signatures": {
+      "get": {
+        "params": {
+          "cell_id": {},
+          "cell_line_id": {},
+          "chemical_id": {},
+          "disease_id": {},
+          "exp_type": {},
+          "has_deg": {},
+          "order_by": {},
+          "page": {
+            "minimum": 1
+          },
+          "page_size": {
+            "maximum": 100,
+            "minimum": 1
+          },
+          "q": {},
+          "signature_type": {},
+          "species_id": {},
+          "tissue_id": {}
+        },
+        "required": []
+      }
+    },
+    "/api/v1/signatures/aops/{aop_id}": {
+      "get": {
+        "params": {
+          "aop_id": {}
+        },
+        "required": [
+          "aop_id"
+        ]
+      }
+    },
+    "/api/v1/signatures/by-gene": {
+      "get": {
+        "params": {
+          "entrez_id": {},
+          "page": {
+            "minimum": 1
+          },
+          "page_size": {
+            "maximum": 100,
+            "minimum": 1
+          },
+          "regulation": {},
+          "signature_type": {},
+          "species_id": {}
+        },
+        "required": [
+          "entrez_id"
+        ]
+      }
+    },
+    "/api/v1/signatures/compare": {
+      "post": {
+        "params": {},
+        "required": []
+      }
+    },
+    "/api/v1/signatures/compare-matrix": {
+      "post": {
+        "params": {},
+        "required": []
+      }
+    },
+    "/api/v1/signatures/facets": {
+      "get": {
+        "params": {},
+        "required": []
+      }
+    },
+    "/api/v1/signatures/overview": {
+      "get": {
+        "params": {},
+        "required": []
+      }
+    },
+    "/api/v1/signatures/{signature_id}": {
+      "get": {
+        "params": {
+          "signature_id": {}
+        },
+        "required": [
+          "signature_id"
+        ]
+      }
+    },
+    "/api/v1/signatures/{signature_id}/aops": {
+      "get": {
+        "params": {
+          "signature_id": {}
+        },
+        "required": [
+          "signature_id"
+        ]
+      },
+      "post": {
+        "params": {
+          "signature_id": {}
+        },
+        "required": [
+          "signature_id"
+        ]
+      }
+    },
+    "/api/v1/signatures/{signature_id}/download": {
+      "get": {
+        "params": {
+          "signature_id": {}
+        },
+        "required": [
+          "signature_id"
+        ]
+      }
+    },
+    "/api/v1/signatures/{signature_id}/entities": {
+      "get": {
+        "params": {
+          "limit": {
+            "maximum": 5000,
+            "minimum": 1
+          },
+          "offset": {
+            "minimum": 0
+          },
+          "regulation": {},
+          "signature_id": {}
+        },
+        "required": [
+          "signature_id"
+        ]
+      }
+    },
+    "/api/v1/signatures/{signature_id}/expression": {
+      "get": {
+        "params": {
+          "max_points": {
+            "maximum": 50000,
+            "minimum": 100
+          },
+          "signature_id": {}
+        },
+        "required": [
+          "signature_id"
+        ]
+      }
+    }
+  },
+  "schemas": {
+    "AOPPredictionRequest": {
+      "properties": [
+        "down",
+        "signature_id",
+        "signature_type",
+        "species_id",
+        "top_k",
+        "top_n",
+        "up"
+      ],
+      "required": []
+    },
+    "AssayRead": {
+      "properties": [
+        "cell_id",
+        "cell_line_id",
+        "cell_line_name",
+        "cell_name",
+        "created_at",
+        "description",
+        "dev_stage",
+        "exp_type",
+        "experimental_design",
+        "generation",
+        "id",
+        "name",
+        "project_id",
+        "sex_type",
+        "species_id",
+        "species_name",
+        "tissue_id",
+        "tissue_name",
+        "tsx_id"
+      ],
+      "required": [
+        "cell_id",
+        "cell_line_id",
+        "created_at",
+        "description",
+        "dev_stage",
+        "exp_type",
+        "experimental_design",
+        "generation",
+        "id",
+        "name",
+        "project_id",
+        "sex_type",
+        "species_id",
+        "tissue_id",
+        "tsx_id"
+      ]
+    },
+    "CompareMatrixRequest": {
+      "properties": [
+        "signature_ids"
+      ],
+      "required": [
+        "signature_ids"
+      ]
+    },
+    "CompareMatrixResponse": {
+      "properties": [
+        "matrix",
+        "signatures"
+      ],
+      "required": [
+        "matrix",
+        "signatures"
+      ]
+    },
+    "EntityListResponse": {
+      "properties": [
+        "items",
+        "regulation",
+        "total"
+      ],
+      "required": [
+        "items",
+        "regulation",
+        "total"
+      ]
+    },
+    "PaginatedResponse": {
+      "properties": [
+        "items",
+        "page",
+        "page_size",
+        "total"
+      ],
+      "required": [
+        "items",
+        "page",
+        "page_size",
+        "total"
+      ]
+    },
+    "ProjectRead": {
+      "properties": [
+        "created_at",
+        "cross_link",
+        "description",
+        "id",
+        "name",
+        "owner_id",
+        "project_type",
+        "pubmed_id",
+        "status",
+        "superproject_id",
+        "tsx_id",
+        "updated_at"
+      ],
+      "required": [
+        "created_at",
+        "cross_link",
+        "description",
+        "id",
+        "name",
+        "owner_id",
+        "project_type",
+        "pubmed_id",
+        "status",
+        "superproject_id",
+        "tsx_id",
+        "updated_at"
+      ]
+    },
+    "SignatureCompareRequest": {
+      "properties": [
+        "cross_species",
+        "down",
+        "method",
+        "min_overlap",
+        "signature_id",
+        "signature_type",
+        "species_id",
+        "top_n",
+        "up"
+      ],
+      "required": []
+    },
+    "SignatureCompareResponse": {
+      "properties": [
+        "query",
+        "results"
+      ],
+      "required": [
+        "query",
+        "results"
+      ]
+    },
+    "SignatureCompareResult": {
+      "properties": [
+        "chemical_names",
+        "concordant",
+        "discordant",
+        "disease_name",
+        "down_down",
+        "down_entity_number",
+        "jaccard",
+        "name",
+        "project_id",
+        "pvalue",
+        "score",
+        "signature_id",
+        "signature_type",
+        "species_name",
+        "tissue_name",
+        "tsx_id",
+        "up_entity_number",
+        "up_up"
+      ],
+      "required": [
+        "concordant",
+        "discordant",
+        "down_down",
+        "down_entity_number",
+        "jaccard",
+        "name",
+        "pvalue",
+        "score",
+        "signature_id",
+        "signature_type",
+        "tsx_id",
+        "up_entity_number",
+        "up_up"
+      ]
+    },
+    "SignatureQuerySummary": {
+      "properties": [
+        "candidates_scored",
+        "capped",
+        "cross_species",
+        "method",
+        "resolved_down",
+        "resolved_up",
+        "source_signature_id",
+        "unresolved"
+      ],
+      "required": [
+        "resolved_down",
+        "resolved_up"
+      ]
+    },
+    "SignatureRead": {
+      "properties": [
+        "cell_id",
+        "cell_line_id",
+        "cell_line_name",
+        "cell_name",
+        "chemical_names",
+        "created_at",
+        "cutoff",
+        "description",
+        "disease_id",
+        "disease_name",
+        "down_entity_number",
+        "exp_type",
+        "experiment_technology_name",
+        "factor_id",
+        "has_expression",
+        "id",
+        "identifier_type",
+        "interrogated_entity_number",
+        "name",
+        "project_id",
+        "project_tsx_id",
+        "pvalue",
+        "signature_type",
+        "species_id",
+        "species_name",
+        "tissue_id",
+        "tissue_name",
+        "tsx_id",
+        "up_entity_number"
+      ],
+      "required": [
+        "cell_id",
+        "cell_line_id",
+        "created_at",
+        "cutoff",
+        "description",
+        "disease_id",
+        "down_entity_number",
+        "exp_type",
+        "factor_id",
+        "id",
+        "identifier_type",
+        "interrogated_entity_number",
+        "name",
+        "pvalue",
+        "signature_type",
+        "species_id",
+        "tissue_id",
+        "tsx_id",
+        "up_entity_number"
+      ]
+    },
+    "VolcanoResponse": {
+      "properties": [
+        "points",
+        "returned",
+        "thinned",
+        "thresholds",
+        "total"
+      ],
+      "required": [
+        "points",
+        "returned",
+        "thinned",
+        "thresholds",
+        "total"
+      ]
+    }
+  }
+}

@@ -1,0 +1,108 @@
+---
+title: "Getting started with toxsignr"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with toxsignr}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
+```
+
+```{r setup}
+library(toxsignr)
+```
+
+## No token needed
+
+Almost everything in TOXsIgN is public, and every read function works
+anonymously:
+
+```{r}
+tsx_overview()$totals
+tsx_search_signatures(q = "doxorubicin", has_deg = TRUE, limit = 10)
+```
+
+A personal API key only adds your own non-public projects. Generate one under
+Settings → API keys in the web app, then either set an environment variable:
+
+```{r}
+Sys.setenv(TOXSIGN_API_KEY = "tsx_...")
+tsx_whoami()
+```
+
+or store it once, written with mode 0600:
+
+```{r}
+tsx_save_token("tsx_...", base_url = "https://dev-api.toxsign.com")
+```
+
+## Finding signatures
+
+Filter values come from the facets endpoint:
+
+```{r}
+facets <- tsx_signature_facets()
+facets$species
+facets$tissues
+```
+
+```{r}
+liver <- facets$tissues$id[facets$tissues$name == "liver"]
+tsx_search_signatures(tissue_id = liver, has_deg = TRUE, limit = 50)
+```
+
+Two defaults are worth committing to memory, both inherited from the API:
+
+* `has_deg` is `FALSE`, so signatures with **no** differentially expressed genes
+  are included unless you say otherwise;
+* `q` matches the signature name and tsx_id, **not** gene symbols.
+
+For gene-driven questions:
+
+```{r}
+tsx_signatures_by_gene(symbol = "TP53", tax_id = 9606, regulation = "UP")
+tsx_search("TP53")$signatures
+```
+
+## Identifiers
+
+The web UI shows `TSS463956`; internally most endpoints key on a UUID. Every
+function here takes either, and resolves transparently:
+
+```{r}
+tsx_signature_entities("TSS463956")                              # tsx id
+tsx_signature_entities("a19f8047-3a59-43a0-9ee9-19698e81139f")   # or UUID
+```
+
+## Fetching a lot
+
+Calls default to 100 rows. `limit = NULL` fetches everything, behind a guard
+rail that tells you what you asked for before it happens:
+
+```{r}
+tsx_search_signatures(limit = NULL)
+#> Error:
+#> ! 637,604 rows match (guard rail: 10,000).
+```
+
+Raise it deliberately with `max_records`, or narrow the filters.
+
+## Handling problems
+
+Every error and warning is classed, so you can react to exactly the one you
+care about:
+
+```{r}
+tryCatch(
+  tsx_signature("TSS000000"),
+  toxsign_not_found = function(e) NULL
+)
+```
+
+Note that a 404 can mean *not visible to you* rather than *does not exist* — the
+API deliberately does not confirm the existence of private data.
+
+See `?"toxsign-conditions"` for the full list.
