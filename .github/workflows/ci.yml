@@ -69,7 +69,11 @@ jobs:
           extra-packages: local::.
           needs: check
       - name: Diff the live schema against the pinned snapshot
-        run: testthat::test_file("tests/testthat/test-contract.R", stop_on_failure = TRUE)
+        # library() first: test_file() evaluates against globalenv and does not
+        # attach the package, so tsx_limits would be unresolvable.
+        run: |
+          library(toxsignr)
+          testthat::test_file("tests/testthat/test-contract.R", stop_on_failure = TRUE)
         shell: Rscript {0}
       - name: Open an issue when the API has drifted
         if: failure()
