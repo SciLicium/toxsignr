@@ -1,0 +1,258 @@
+---
+title: "Interroger TOXsIgN depuis R (en français)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Interroger TOXsIgN depuis R (en français)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
+```
+
+Ce document reprend, en français, ce que couvrent les vignettes *Getting started*
+et *Connectivity mapping*. Il s'adresse au toxicologue qui veut interroger le
+dépôt depuis R sans lire le code du package.
+
+## Installation
+
+Prérequis : R >= 4.1.
+
+```{r}
+install.packages("remotes")
+remotes::install_github("SciLicium/toxsignr")
+```
+
+Les dépendances (httr2, tibble, readr, jsonlite, rlang, cli) s'installent
+automatiquement. Aucune dépendance Bioconductor.
+
+## Commencer sans compte
+
+L'essentiel du dépôt est public : **aucun jeton n'est nécessaire pour
+commencer**.
+
+```{r}
+library(toxsignr)
+
+# Sur quoi peut-on filtrer ?
+facettes <- tsx_signature_facets()
+facettes$species
+facettes$tissues
+
+tsx_search_signatures(q = "doxorubicin", has_deg = TRUE, limit = 20)
+```
+
+Tout renvoie un `tibble`, qui **est** un `data.frame` : `dplyr` et `ggplot2`
+fonctionnent directement.
+
+Deux défauts hérités de l'API méritent d'être connus dès le départ :
+
+- **`has_deg` vaut `FALSE`.** Les signatures sans gène différentiellement
+  exprimé sont donc *incluses*. Passez `has_deg = TRUE` pour les écarter.
+- **`q` ne cherche pas dans les symboles de gènes**, seulement dans le nom et
+  l'identifiant de la signature. Pour « quelles signatures impliquent TP53 »,
+  voyez `tsx_signatures_by_gene()` ou `tsx_search()`.
+
+## Obtenir et configurer une clé API
+
+Une clé ne sert qu'à atteindre **vos propres projets non publics**. Dans
+l'application web : menu utilisateur, puis **Settings**, puis **API keys**, puis
+*New API key*.
+
+Le jeton n'est affiché **qu'une seule fois** — le serveur n'en conserve qu'une
+empreinte et ne peut pas le retrouver. Copiez-le immédiatement.
+
+Trois façons de le fournir, par ordre de priorité :
+
+```{r}
+# 1. Variable d'environnement : rien de secret dans le script
+Sys.setenv(TOXSIGN_API_KEY = "tsx_...")
+
+# 2. Stocké une fois pour toutes, dans un fichier en mode 0600
+tsx_save_token("tsx_...", base_url = "https://dev-api.toxsign.com")
+
+# 3. Explicite : à éviter dans un script versionné
+tsx <- tsx_client(token = "tsx_...")
+```
+
+Vérification :
+
+```{r}
+tsx_whoami()   # NULL si anonyme, la liste de votre compte sinon
+```
+
+Pour viser une autre instance, `Sys.setenv(TOXSIGN_BASE_URL = "...")`. Donnez
+**l'hôte seul** : `/api/v1` est ajouté par le package.
+
+## L'usage principal : la cartographie de connectivité
+
+C'est la raison d'être de ce package. Vous soumettez vos propres gènes
+différentiellement exprimés ; TOXsIgN renvoie les signatures du dépôt qui
+bougent de la même façon, ou de la façon opposée.
+
+```{r}
+hits <- tsx_compare(deg = "mes_resultats_deseq2.tsv", top_n = 50)
+hits[, c("tsx_id", "chemical", "species_name", "score", "pvalue")]
+```
+
+`deg` accepte un `data.frame` ou un chemin vers un fichier délimité. Les
+colonnes sont détectées automatiquement :
+
+| Rôle      | Noms reconnus                                             |
+|-----------|-----------------------------------------------------------|
+| Gène      | `symbol`, `gene_symbol`, `gene`, `entrez_id`               |
+| Direction | `direction`, `regulation`, `sign`                          |
+| ou dérivée du | `log2FoldChange` (DESeq2), `logFC` (edgeR, limma), `log2fc` |
+
+Si la détection échoue, l'erreur nomme **à la fois** les colonnes trouvées et
+celles attendues — jamais de supposition silencieuse. On peut forcer avec
+`gene_col`, `direction_col`, `lfc_col`.
+
+Des vecteurs conviennent aussi :
+
+```{r}
+hits <- tsx_compare(up = c("TP53", "CDKN1A", "BAX"), down = c("CCNB1", "AURKA"))
+```
+
+**Le package ne filtre pas sur la significativité.** Filtrez avant :
+
+```{r}
+deg <- deg[deg$padj < 0.05, ]
+```
+
+### Lire l'en-tête du résultat
+
+L'affichage d'une comparaison commence par un résumé de ce que le serveur a
+fait de votre requête :
+
+```
+TOXsIgN compare — 1000 candidates scored, 25 returned
+query: 463 UP / 391 DOWN resolved, 37 unresolved, capped
+# A tibble: 25 × 19
+```
+
+Deux informations y comptent :
+
+- **`unresolved`** : identifiants n'ayant matché aucun gène, écartés du score.
+- **`capped`** : le classement porte sur les 1000 meilleurs candidats
+  pré-triés, **pas sur l'ensemble du dépôt**. Cela se déclenche pour presque
+  toute requête réelle — votre classement n'est donc pas exhaustif.
+
+Les deux lèvent aussi des avertissements classés, qu'un pipeline peut
+transformer en erreur :
+
+```{r}
+withCallingHandlers(
+  tsx_compare(deg = deg),
+  toxsign_capped_results = function(w) stop("classement non exhaustif")
+)
+
+tsx_compare(deg = deg, on_unresolved = "error")  # échoue si un gène ne résout pas
+tsx_query_summary(hits)                          # le résumé complet, en liste
+```
+
+### Interpréter le score
+
+`score` est **signé**, dans l'intervalle `[-1, 1]`. Négatif signifie
+anti-corrélé : des composés qui poussent le transcriptome dans le sens
+**opposé** au vôtre. Pour un phénotype que l'on cherche à inverser, c'est cette
+extrémité du classement qui est intéressante.
+
+```{r}
+r <- tsx_compare(deg = deg, top_n = 200)
+r[r$score < 0, c("tsx_id", "chemical", "score", "pvalue")]
+```
+
+Les lignes arrivent dans l'ordre du serveur : p-value, puis score, puis
+recouvrement concordant. **Ne les retriez pas** si vous voulez ce classement.
+
+## Récupérer une signature
+
+```{r}
+files <- tsx_signature_files("TSS463956")
+files$up           # entrez_id, symbol
+files$down
+files$expression   # entrez_id, symbol, log2fc, pvalue, padj
+```
+
+Les archives sont mises en cache sur disque (`tsx_cache_info()`,
+`tsx_cache_clear()`). Une signature sans fichier sur le serveur renvoie des
+**tibbles vides aux bonnes colonnes**, jamais une erreur : testez `nrow()`, pas
+la présence de la clé.
+
+Un volcano plot depuis la même signature :
+
+```{r, fig.width = 6, fig.height = 4}
+library(ggplot2)
+
+expr <- tsx_signature_expression("TSS463956")
+ggplot(expr, aes(log2fc, -log10(pvalue))) +
+  geom_point(alpha = 0.3, size = 0.6) +
+  labs(x = "log2 fold change", y = "-log10 p") +
+  theme_minimal()
+```
+
+## Les autres fonctions
+
+```{r}
+tsx_signatures_by_gene(symbol = "TP53", tax_id = 9606, regulation = "UP")
+tsx_resolve_symbol("TP53", tax_id = 9606)     # -> "7157"
+tsx_search("TP53")$signatures                  # plein texte, gènes inclus
+tsx_predict_aops(deg = deg, top_n = 10)        # AOP prédits
+tsx_signature_aops("TSS463956")                # AOP liés (lent : appels AOP-Wiki)
+tsx_cross_species(chemical_id)                 # conservation inter-espèces
+tsx_compare_matrix(c("TSS1", "TSS2", "TSS3"))  # similarité deux à deux
+tsx_overview()                                 # statistiques du dépôt
+```
+
+## Trois choses qui font trébucher
+
+**Les identifiants numériques sont sûrs.** `tsx_compare(up = c(7157, 4609))`
+fonctionne : ils sont formatés sans notation scientifique avant l'envoi. Sans
+cela `1e+05` partirait comme symbole de gène et reviendrait dans `unresolved`.
+C'est le piège le plus courant côté R avec cette API ; le package s'en charge.
+
+**Les identifiants `TSS...` fonctionnent partout.** L'API distingue en interne
+identifiants publics et UUID, et n'accepte pas les deux aux mêmes endroits. Le
+package accepte les deux formes sur toutes les fonctions et résout de façon
+transparente : on peut copier-coller depuis l'interface web sans y penser.
+
+**Tout récupérer demande un geste explicite.** Les appels s'arrêtent à 100
+lignes ; `limit = NULL` récupère tout, derrière un garde-fou :
+
+```{r}
+tsx_search_signatures(species_id = "...", limit = NULL)
+#> Error:
+#> ! 637,604 rows match (guard rail: 10,000).
+#> i Narrow the filters, or pass limit = <n> to take the first n.
+```
+
+Levez-le délibérément avec `max_records`.
+
+## Gestion des erreurs
+
+Toute erreur porte une classe, ce qui permet de ne traiter que le cas voulu :
+
+```{r}
+tryCatch(tsx_signature("TSS000000"), toxsign_not_found = function(e) NULL)
+```
+
+Attention : un **404 peut signifier « non visible par vous »** plutôt que
+« inexistant ». L'API ne confirme pas l'existence de données privées.
+
+Un cas mérite son propre traitement, car c'est le seul que l'utilisateur ne peut
+pas déboguer seul :
+
+```{r}
+tryCatch(
+  tsx_whoami(),
+  toxsign_key_retired = function(e) {
+    # Le secret serveur a été changé : toutes les clés antérieures sont mortes.
+    # Recopier le jeton n'y changera rien, il faut en générer un nouveau.
+  }
+)
+```
+
+`?"toxsign-conditions"` liste l'ensemble des classes d'erreurs et
+d'avertissements.

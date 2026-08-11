@@ -163,6 +163,16 @@ tsx_search_signatures(species_id = "...", limit = NULL)
 
 Raise it deliberately with `max_records`.
 
+## Vignettes
+
+```r
+vignette(package = "toxsignr")
+```
+
+* **Getting started** — installation, authentication, finding signatures
+* **Connectivity mapping** — the flagship workflow, end to end
+* **Interroger TOXsIgN depuis R** — the same ground, in French
+
 ## Reference
 
 The full function-to-endpoint mapping, and the API quirks this package absorbs,
