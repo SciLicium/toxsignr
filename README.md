@@ -88,6 +88,10 @@ files$up          # entrez_id, symbol
 files$expression  # entrez_id, symbol, log2fc, pvalue, padj
 ```
 
+`symbol` is usually `NA` here: these tibbles come from the files, which hold
+only Entrez ids. `tsx_signature_entities()` fills it from the server's gene
+table — use that when you want names.
+
 Archives are cached on disk (`tsx_cache_info()`, `tsx_cache_clear()`). A
 signature with no files on the server returns **empty tibbles with the right
 columns**, not an error — check `nrow()`, not membership.

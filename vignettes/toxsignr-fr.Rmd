@@ -176,6 +176,11 @@ files$down
 files$expression   # entrez_id, symbol, log2fc, pvalue, padj
 ```
 
+Ici `symbol` est le plus souvent `NA` : ces tibbles proviennent des fichiers,
+qui ne contiennent que les identifiants Entrez. `tsx_signature_entities()` le
+renseigne depuis la table des gènes du serveur — utilisez cette fonction si vous
+voulez les noms.
+
 Les archives sont mises en cache sur disque (`tsx_cache_info()`,
 `tsx_cache_clear()`). Une signature sans fichier sur le serveur renvoie des
 **tibbles vides aux bonnes colonnes**, jamais une erreur : testez `nrow()`, pas

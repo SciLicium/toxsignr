@@ -11,8 +11,8 @@ Query the TOXsIgN repository of toxicogenomic signatures from R. Search and down
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://github.com/toxsign/toxsignr}
-  \item Report bugs at \url{https://github.com/toxsign/toxsignr/issues}
+  \item \url{https://github.com/SciLicium/toxsignr}
+  \item Report bugs at \url{https://github.com/SciLicium/toxsignr/issues}
 }
 
 }

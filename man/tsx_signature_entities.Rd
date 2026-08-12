@@ -24,6 +24,13 @@ tsx_signature_entities(
 A tibble of \code{entrez_id} and \code{symbol}.
 }
 \description{
-Accepts either a \code{TSS...} id or a UUID. \code{symbol} is frequently missing
-server-side; join against \code{\link[=tsx_genes]{tsx_genes()}} if you need names.
+Accepts either a \code{TSS...} id or a UUID.
+}
+\details{
+The server fills \code{symbol} from its gene table, so it is populated here even
+though the underlying files hold only Entrez ids. It stays \code{NA} only for an
+id the server does not know.
+
+Note this differs from \code{\link[=tsx_signature_files]{tsx_signature_files()}}, which parses those files
+verbatim and therefore yields no symbol.
 }

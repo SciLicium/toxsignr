@@ -176,8 +176,14 @@ tsx_signature <- function(signature, client = default_client()) {
 
 #' Gene list for a signature
 #'
-#' Accepts either a `TSS...` id or a UUID. `symbol` is frequently missing
-#' server-side; join against [tsx_genes()] if you need names.
+#' Accepts either a `TSS...` id or a UUID.
+#'
+#' The server fills `symbol` from its gene table, so it is populated here even
+#' though the underlying files hold only Entrez ids. It stays `NA` only for an
+#' id the server does not know.
+#'
+#' Note this differs from [tsx_signature_files()], which parses those files
+#' verbatim and therefore yields no symbol.
 #'
 #' @param signature A `TSS...` id or UUID.
 #' @param regulation `"UP"`, `"DOWN"` or `"INT"` (interrogated).
